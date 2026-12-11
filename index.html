@@ -3,30 +3,35 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Skyson.AI</title>
+    <title>Skyson.AI - Yapay Zeka Metin Asistanı</title>
     <link rel="stylesheet" href="styles/style.css" />
 </head>
-<body> 
+<body>
 
 <header class="header">
-    <a href="#" class="logo">
-        <img src="images/logo.png" alt="logo" />
+    <a href="#editor" class="logo">
+        <img src="images/logo.png" alt="Skyson.AI Logo" />
     </a>
     <nav class="navbar">
-        <a href="#" id="tab-duzeltici" class="nav-link active" onclick="switchTab('duzeltici')">Yazı Düzeltici</a>
-        <a href="#" id="tab-yazdirici" class="nav-link" onclick="switchTab('yazdirici')">Metin Yazdırıcı</a>
+        <a href="#editor" id="tab-duzeltici" class="nav-link active" onclick="switchTab('duzeltici')">Yazı Düzeltici</a>
+        <a href="#editor" id="tab-yazdirici" class="nav-link" onclick="switchTab('yazdirici')">Metin Yazdırıcı</a>
+        <a href="#gecmis" class="nav-link">Geçmiş</a>
+        <a href="#iletisim" class="nav-link">İletişim</a>
     </nav>
+    <span class="header-badge">Skyson AI v1.0</span>
 </header>
 
 <main class="main-container">
-    <div class="content-wrapper">
+
+    <!-- 1. EDİTÖR BÖLÜMÜ -->
+    <section id="editor" class="content-wrapper">
         <h2 id="main-title" class="section-title">Metnini kurallara göre düzelt</h2>
 
         <div class="editor-card">
             <!-- Sol Seçenekler Menüsü -->
             <aside class="options-sidebar">
                 <h3>Seçenekler</h3>
-                
+
                 <!-- Yazı Düzeltici Seçenekleri -->
                 <div id="options-duzeltici" class="options-group">
                     <label><input type="radio" name="duzeltici-opt" value="yazim" checked> Yazım Kuralları</label>
@@ -41,22 +46,231 @@
                     <label><input type="radio" name="yazdirici-opt" value="tartismaci"> Tartışmacı Anlatım</label>
                     <label><input type="radio" name="yazdirici-opt" value="oykuleyici"> Öyküleyici Anlatım</label>
                 </div>
+
+                <div class="sidebar-tip" id="sidebar-tip">
+                    <strong>İpucu:</strong> Metninizi yapıştırıp kural seçin. İşlenen metinler otomatik olarak alt kısımdaki arşive kaydedilir.
+                </div>
             </aside>
 
             <!-- Sağ Metin Alanı -->
             <section class="text-container">
                 <textarea id="text-input" placeholder="Metninizi buraya yazın veya yapıştırın..."></textarea>
-                <div class="action-bar">
-                    <button class="btn-submit" id="action-btn">İşlemi Başlat</button>
+
+                <div class="editor-meta">
+                    <div class="stats">
+                        <span>Kelime: <strong id="word-count">0</strong></span>
+                        <span>Karakter: <strong id="char-count">0</strong></span>
+                    </div>
+                    <div class="action-bar">
+                        <button type="button" class="btn-secondary" id="btn-clear">Temizle</button>
+                        <button type="button" class="btn-submit" id="action-btn">İşlemi Başlat</button>
+                    </div>
+                </div>
+
+                <!-- Yapay Zeka Çıktı Alanı -->
+                <div id="result-box" class="result-box hidden">
+                    <div class="result-header">
+                        <span class="result-badge" id="result-label">✓ İşlem Tamamlandı</span>
+                        <div class="result-actions">
+                            <button type="button" class="btn-mini" id="btn-use-result">Editöre Aktar</button>
+                            <button type="button" class="btn-mini" id="btn-copy-result">Kopyala</button>
+                        </div>
+                    </div>
+                    <p id="result-text" class="result-text"></p>
                 </div>
             </section>
         </div>
-    </div>
+    </section>
+
+    <!-- 2. GEÇMİŞ, ARAMA VE SIRALAMA BÖLÜMÜ -->
+    <section id="gecmis" class="content-wrapper">
+        <h2 class="section-title">Geçmiş İşlemler ve Şablonlar</h2>
+
+        <div class="archive-card">
+            <div class="archive-toolbar">
+                <!-- Arama Çubuğu -->
+                <div class="search-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="text" id="search-input" placeholder="Metin, başlık veya kategori ara..." />
+                    <button type="button" id="clear-search" class="clear-search-btn hidden" title="Aramayı temizle">&times;</button>
+                </div>
+
+                <!-- Sıralama ve Favori Filtresi -->
+                <div class="sort-controls">
+                    <select id="sort-select" class="sort-select" aria-label="Sıralama seçeneği">
+                        <option value="newest">Sırala: En Yeni</option>
+                        <option value="oldest">Sırala: En Eski</option>
+                        <option value="az">Sırala: A'dan Z'ye</option>
+                        <option value="za">Sırala: Z'den A'ya</option>
+                        <option value="longest">Sırala: Kelime Sayısı (Çoktan Aza)</option>
+                        <option value="favorites">Sırala: Önce Favoriler</option>
+                    </select>
+
+                    <button type="button" id="filter-favorites-btn" class="btn-fav-filter">
+                        ♥ Sadece Favoriler
+                    </button>
+                </div>
+            </div>
+
+            <div class="archive-info" id="history-count">Toplam 0 kayıt listeleniyor</div>
+            <div id="history-list" class="history-grid"></div>
+        </div>
+    </section>
+
+    <!-- 3. İLETİŞİM BÖLÜMÜ -->
+    <section id="iletisim" class="content-wrapper">
+        <h2 class="section-title">Bizimle İletişime Geçin</h2>
+
+        <div class="contact-card">
+            <div class="contact-info">
+                <div>
+                    <h3>Skyson.AI Destek</h3>
+                    <p>Yeni özellik önerileriniz, hata bildirimleriniz veya iş birliği talepleriniz için formu doldurarak bize doğrudan ulaşabilirsiniz.</p>
+
+                    <div class="contact-details">
+                        <div class="contact-row">
+                            <span class="contact-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                    <polyline points="22,6 12,13 2,6"></polyline>
+                                </svg>
+                            </span>
+                            <span>iletisim@skyson.ai</span>
+                        </div>
+                        <div class="contact-row">
+                            <span class="contact-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                    <circle cx="12" cy="10" r="3"></circle>
+                                </svg>
+                            </span>
+                            <span>İstanbul, Türkiye</span>
+                        </div>
+                        <div class="contact-row">
+                            <span class="contact-icon">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <polyline points="12 6 12 12 16 14"></polyline>
+                                </svg>
+                            </span>
+                            <span>Hafta içi 09:00 - 18:00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <form id="contact-form" class="contact-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="contact-name">Ad Soyad</label>
+                        <input type="text" id="contact-name" placeholder="Adınız Soyadınız" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="contact-email">E-posta Adresi</label>
+                        <input type="email" id="contact-email" placeholder="ornek@eposta.com" required />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="contact-subject">Konu</label>
+                    <input type="text" id="contact-subject" placeholder="Öneri, Destek, İş Birliği..." required />
+                </div>
+
+                <div class="form-group">
+                    <label for="contact-message">Mesajınız</label>
+                    <textarea id="contact-message" placeholder="Mesajınızı buraya yazın..." required></textarea>
+                </div>
+
+                <div class="action-bar" style="justify-content: flex-end;">
+                    <button type="submit" class="btn-submit">Mesajı Gönder</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
 </main>
 
+<footer class="footer">
+    &copy; 2026 Skyson.AI — Tüm hakları saklıdır.
+</footer>
+
+<!-- Bildirim (Toast) -->
+<div id="toast" class="toast"></div>
+
 <script>
+    let currentTab = 'duzeltici';
+    let onlyFavorites = false;
+
+    const optionLabels = {
+        yazim: 'Yazım Kuralları',
+        noktalama: 'Noktalama İşaretleri',
+        harf: 'Büyük/Küçük Harf',
+        aciklayici: 'Açıklayıcı Anlatım',
+        betimleyici: 'Betimleyici Anlatım',
+        tartismaci: 'Tartışmacı Anlatım',
+        oykuleyici: 'Öyküleyici Anlatım'
+    };
+
+    // Başlangıç örnek kayıtları (Arama ve sıralamayı hemen test edebilmen için)
+    const defaultHistory = [
+        {
+            id: 1,
+            mode: 'duzeltici',
+            optionLabel: 'Yazım Kuralları',
+            title: 'Toplantı Notları Düzeltmesi',
+            content: 'Herkes zamanında toplantı salonunda hazır bulundu. Yalnız proje takviminde küçük bir şey gözden kaçmıştı; bunu da hemen düzelttik.',
+            words: 19,
+            favorite: true,
+            createdAt: Date.now() - 86400000 * 2
+        },
+        {
+            id: 2,
+            mode: 'yazdirici',
+            optionLabel: 'Açıklayıcı Anlatım',
+            title: 'Yapay Zeka ve Eğitim',
+            content: 'Yapay zeka teknolojileri, öğrencilerin öğrenme hızına göre kişiselleştirilmiş içerikler sunarak eğitim süreçlerini daha verimli hale getirir.',
+            words: 16,
+            favorite: false,
+            createdAt: Date.now() - 86400000
+        },
+        {
+            id: 3,
+            mode: 'yazdirici',
+            optionLabel: 'Betimleyici Anlatım',
+            title: 'Sabah Boğaz Manzarası',
+            content: 'Güneşin ilk ışıkları serin Boğaz sularında altın çizgiler oluştururken, martıların sesleri rıhtımdaki taze çay kokusuna karışıyordu.',
+            words: 17,
+            favorite: false,
+            createdAt: Date.now() - 3600000 * 5
+        }
+    ];
+
+    let historyItems = JSON.parse(localStorage.getItem('skyson_history')) || defaultHistory;
+
+    // DOM Elemanları
+    const textInput = document.getElementById('text-input');
+    const wordCountEl = document.getElementById('word-count');
+    const charCountEl = document.getElementById('char-count');
+    const actionBtn = document.getElementById('action-btn');
+    const clearBtn = document.getElementById('btn-clear');
+    const resultBox = document.getElementById('result-box');
+    const resultText = document.getElementById('result-text');
+    const resultLabel = document.getElementById('result-label');
+    const searchInput = document.getElementById('search-input');
+    const clearSearchBtn = document.getElementById('clear-search');
+    const sortSelect = document.getElementById('sort-select');
+    const favFilterBtn = document.getElementById('filter-favorites-btn');
+    const historyListEl = document.getElementById('history-list');
+    const historyCountEl = document.getElementById('history-count');
+
+    // Sekme Değiştirme
     function switchTab(tabName) {
+        currentTab = tabName;
         const title = document.getElementById('main-title');
+        const tip = document.getElementById('sidebar-tip');
         const duzelticiTab = document.getElementById('tab-duzeltici');
         const yazdiriciTab = document.getElementById('tab-yazdirici');
         const duzelticiOpts = document.getElementById('options-duzeltici');
@@ -65,21 +279,297 @@
         if (tabName === 'duzeltici') {
             duzelticiTab.classList.add('active');
             yazdiriciTab.classList.remove('active');
-            
             duzelticiOpts.classList.remove('hidden');
             yazdiriciOpts.classList.add('hidden');
-            
             title.textContent = 'Metnini kurallara göre düzelt';
+            textInput.placeholder = 'Düzeltmek istediğiniz metni buraya yazın veya yapıştırın...';
+            tip.innerHTML = '<strong>İpucu:</strong> Metninizi yapıştırıp kural seçin. İşlenen metinler otomatik olarak alt kısımdaki arşive kaydedilir.';
         } else if (tabName === 'yazdirici') {
             yazdiriciTab.classList.add('active');
             duzelticiTab.classList.remove('active');
-            
             yazdiriciOpts.classList.remove('hidden');
             duzelticiOpts.classList.add('hidden');
-            
             title.textContent = 'Anlatım biçimlerine göre istediğini yaz';
+            textInput.placeholder = 'Hangi konu hakkında metin üretmek istediğinizi yazın (Örn: Sürdürülebilir enerji)...';
+            tip.innerHTML = '<strong>İpucu:</strong> Kısa bir konu veya anahtar kelime girip anlatım biçimini seçin; Skyson.AI taslağınızı oluştursun.';
         }
     }
+
+    // Canlı Kelime ve Karakter Sayacı
+    function updateCounts() {
+        const val = textInput.value.trim();
+        const words = val ? val.split(/\s+/).length : 0;
+        wordCountEl.textContent = words;
+        charCountEl.textContent = textInput.value.length;
+    }
+
+    textInput.addEventListener('input', updateCounts);
+
+    clearBtn.addEventListener('click', () => {
+        textInput.value = '';
+        resultBox.classList.add('hidden');
+        updateCounts();
+        textInput.focus();
+    });
+
+    // Demo Metin İşleme Motoru (Backend API bağladığında burayı fetch ile değiştirebilirsin)
+    function processText(input, mode, option) {
+        let output = input.trim();
+
+        if (mode === 'duzeltici') {
+            if (option === 'yazim') {
+                const corrections = [
+                    [/\bherkez\b/gi, 'herkes'],
+                    [/\byanlız\b/gi, 'yalnız'],
+                    [/\byalnış\b/gi, 'yanlış'],
+                    [/\bbirşey\b/gi, 'bir şey'],
+                    [/\bherşey\b/gi, 'her şey'],
+                    [/\bşarz\b/gi, 'şarj'],
+                    [/\bsüpriz\b/gi, 'sürpriz'],
+                    [/\bmakina\b/gi, 'makine']
+                ];
+                corrections.forEach(([regex, replacement]) => {
+                    output = output.replace(regex, replacement);
+                });
+                output = output.replace(/\s+/g, ' ');
+                output = output.charAt(0).toLocaleUpperCase('tr-TR') + output.slice(1);
+                if (!/[.!?]$/.test(output)) output += '.';
+            } else if (option === 'noktalama') {
+                output = output
+                    .replace(/\s+([,.;:!?])/g, '$1')
+                    .replace(/([,.;:!?])([^\s])/g, '$1 $2')
+                    .replace(/\s+/g, ' ');
+                if (!/[.!?]$/.test(output)) output += '.';
+            } else if (option === 'harf') {
+                output = output
+                    .toLocaleLowerCase('tr-TR')
+                    .replace(/(^\s*\p{L}|[.!?]\s+\p{L})/gu, (match) => match.toLocaleUpperCase('tr-TR'));
+            }
+            return output;
+        }
+
+        // Metin Yazdırıcı şablonları
+        const topic = output;
+        const templates = {
+            aciklayici: `${topic} konusu, günümüzde pek çok alanda doğrudan etki oluşturan önemli bir başlıktır. Temel ilkeleri doğru kavrandığında hem bireysel verimliliği artırır hem de uzun vadede sürdürülebilir sonuçlar üretilmesine olanak tanır.`,
+            betimleyici: `${topic}, ilk bakışta tüm dikkatleri üzerine çeken canlı ayrıntılarıyla öne çıkar. Işığın ve gölgenin uyumu gibi dengeli bir atmosfere sahip olan bu yapı, izleyende derin ve kalıcı bir izlenim bırakır.`,
+            tartismaci: `${topic} hakkında sıkça dile getirilen geleneksel yaklaşımlar artık tek başına yeterli değildir. Verilere ve güncel deneyimlere baktığımızda, yenilikçi yöntemlerin çok daha etkili ve kapsayıcı sonuçlar verdiği açıkça görülmektedir.`,
+            oykuleyici: `Her şey ${topic} üzerine kurulan basit bir fikirle başlamıştı. Başlangıçta kimse bu adımın nereye varacağını kestiremiyordu; ancak zaman ilerledikçe küçük çabalar beklenmedik bir başarı hikayesine dönüştü.`
+        };
+        return templates[option] || output;
+    }
+
+    // İşlemi Başlat Etkileşimi
+    actionBtn.addEventListener('click', () => {
+        const rawText = textInput.value.trim();
+        if (!rawText) {
+            showToast('Lütfen önce bir metin veya konu girin.');
+            textInput.focus();
+            return;
+        }
+
+        const radioName = currentTab === 'duzeltici' ? 'duzeltici-opt' : 'yazdirici-opt';
+        const selectedOption = document.querySelector(`input[name="${radioName}"]:checked`).value;
+
+        actionBtn.disabled = true;
+        actionBtn.textContent = 'İşleniyor...';
+
+        setTimeout(() => {
+            const processed = processText(rawText, currentTab, selectedOption);
+            resultText.textContent = processed;
+            resultLabel.textContent = `✓ ${optionLabels[selectedOption]} ile tamamlandı`;
+            resultBox.classList.remove('hidden');
+
+            // Geçmişe kaydet
+            const newItem = {
+                id: Date.now(),
+                mode: currentTab,
+                optionLabel: optionLabels[selectedOption],
+                title: rawText.length > 36 ? rawText.slice(0, 36) + '...' : rawText,
+                content: processed,
+                words: processed.trim().split(/\s+/).length,
+                favorite: false,
+                createdAt: Date.now()
+            };
+
+            historyItems.unshift(newItem);
+            saveHistory();
+            renderHistory();
+
+            actionBtn.disabled = false;
+            actionBtn.textContent = 'İşlemi Başlat';
+            showToast('İşlem tamamlandı ve geçmişe kaydedildi!');
+        }, 500);
+    });
+
+    // Sonucu Kopyala ve Editöre Aktar
+    document.getElementById('btn-copy-result').addEventListener('click', () => {
+        copyToClipboard(resultText.textContent);
+    });
+
+    document.getElementById('btn-use-result').addEventListener('click', () => {
+        textInput.value = resultText.textContent;
+        updateCounts();
+        showToast('Sonuç editöre aktarıldı.');
+    });
+
+    // Geçmişi Kaydetme, Arama ve Sıralama
+    function saveHistory() {
+        localStorage.setItem('skyson_history', JSON.stringify(historyItems));
+    }
+
+    function escapeHtml(str) {
+        return str
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function formatDate(ts) {
+        return new Date(ts).toLocaleDateString('tr-TR', {
+            day: '2-digit',
+            month: 'short',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+    }
+
+    function renderHistory() {
+        const query = searchInput.value.trim().toLocaleLowerCase('tr-TR');
+        const sortBy = sortSelect.value;
+
+        clearSearchBtn.classList.toggle('hidden', query.length === 0);
+
+        let filtered = historyItems.filter(item => {
+            if (onlyFavorites && !item.favorite) return false;
+            if (!query) return true;
+            return (
+                item.title.toLocaleLowerCase('tr-TR').includes(query) ||
+                item.content.toLocaleLowerCase('tr-TR').includes(query) ||
+                item.optionLabel.toLocaleLowerCase('tr-TR').includes(query)
+            );
+        });
+
+        // Sıralama (Sorting)
+        filtered.sort((a, b) => {
+            switch (sortBy) {
+                case 'oldest':
+                    return a.createdAt - b.createdAt;
+                case 'az':
+                    return a.title.localeCompare(b.title, 'tr');
+                case 'za':
+                    return b.title.localeCompare(a.title, 'tr');
+                case 'longest':
+                    return b.words - a.words;
+                case 'favorites':
+                    return Number(b.favorite) - Number(a.favorite) || b.createdAt - a.createdAt;
+                case 'newest':
+                default:
+                    return b.createdAt - a.createdAt;
+            }
+        });
+
+        historyCountEl.textContent = `Toplam ${filtered.length} kayıt listeleniyor`;
+
+        if (filtered.length === 0) {
+            historyListEl.innerHTML = `<div class="empty-state">Arama veya filtre kriterlerine uygun kayıt bulunamadı.</div>`;
+            return;
+        }
+
+        historyListEl.innerHTML = filtered.map(item => `
+            <article class="history-item">
+                <div class="history-item-top">
+                    <span class="tag ${item.mode === 'yazdirici' ? 'yazdirici' : ''}">${escapeHtml(item.optionLabel)}</span>
+                    <button type="button" class="fav-btn ${item.favorite ? 'favorited' : ''}" onclick="toggleFavorite(${item.id})" title="Favorilere ekle/çıkar">
+                        ${item.favorite ? '♥' : '♡'}
+                    </button>
+                </div>
+                <h4 class="history-title">${escapeHtml(item.title)}</h4>
+                <p class="history-snippet">${escapeHtml(item.content)}</p>
+                <div class="history-footer">
+                    <span>${item.words} kelime • ${formatDate(item.createdAt)}</span>
+                    <div class="history-actions">
+                        <button type="button" class="icon-action" onclick="loadToEditor(${item.id})">Aç</button>
+                        <button type="button" class="icon-action" onclick="copyItem(${item.id})">Kopyala</button>
+                        <button type="button" class="icon-action delete" onclick="deleteItem(${item.id})">Sil</button>
+                    </div>
+                </div>
+            </article>
+        `).join('');
+    }
+
+    function toggleFavorite(id) {
+        const item = historyItems.find(i => i.id === id);
+        if (!item) return;
+        item.favorite = !item.favorite;
+        saveHistory();
+        renderHistory();
+    }
+
+    function loadToEditor(id) {
+        const item = historyItems.find(i => i.id === id);
+        if (!item) return;
+        switchTab(item.mode);
+        textInput.value = item.content;
+        updateCounts();
+        document.getElementById('editor').scrollIntoView({ behavior: 'smooth' });
+        showToast('Kayıt editöre yüklendi.');
+    }
+
+    function copyItem(id) {
+        const item = historyItems.find(i => i.id === id);
+        if (item) copyToClipboard(item.content);
+    }
+
+    function deleteItem(id) {
+        historyItems = historyItems.filter(i => i.id !== id);
+        saveHistory();
+        renderHistory();
+        showToast('Kayıt silindi.');
+    }
+
+    searchInput.addEventListener('input', renderHistory);
+    sortSelect.addEventListener('change', renderHistory);
+
+    clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        renderHistory();
+        searchInput.focus();
+    });
+
+    favFilterBtn.addEventListener('click', () => {
+        onlyFavorites = !onlyFavorites;
+        favFilterBtn.classList.toggle('active', onlyFavorites);
+        renderHistory();
+    });
+
+    // İletişim Formu Etkileşimi
+    document.getElementById('contact-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('contact-name').value.trim();
+        showToast(`Teşekkürler ${name}, mesajınız başarıyla alındı!`);
+        e.target.reset();
+    });
+
+    // Yardımcı Fonksiyonlar
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text)
+            .then(() => showToast('Metin panoya kopyalandı!'))
+            .catch(() => showToast('Kopyalama sırasında bir hata oluştu.'));
+    }
+
+    let toastTimer;
+    function showToast(message) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    // Sayfa ilk yüklendiğinde arşivi çiz
+    renderHistory();
 </script>
 
 </body>
