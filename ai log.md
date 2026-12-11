@@ -13,3 +13,158 @@
 2) ikiside birbirinden farklı olacak şekilde iki sekmeli site nasıl yazılır diye sordum. cevabı: class="nav-link active", onclick="switchTab('...')": gibi java script kodlarını kullanarak bir kod oluşturdu.
 
 3) CSS yapımında header kısmını falan kendim yapsamda metin kutusu ve seçenek oluşturma kodunu yapay zekaya sorup büyük çoğunluğunu ona yaptırdım.
+
+   11 Aralık Ai Ödevi Yapay Zeka:
+
+   Ne Sordum: Yapay zeka siteme kullanıcı etkileşimi, sıralama (sorting) ekleme istiyorum. Ne tür kodlar kullanmam gerekir html ve css olarak bana anlatabilirmisin?
+
+   Ne cevap verdi:
+
+Bir web sitesinde sıralama (sorting) ve kullanıcı etkileşimi oluştururken görev dağılımı şu şekilde yapılır: **HTML** butonları ve kartları oluşturur, **CSS** bunlara modern bir görünüm ve tıklama/üzerine gelme etkileşimleri kazandırır. Ancak öğeleri alfabetik, puana veya tarihe göre gerçekten yeniden sıralamak için HTML ve CSS tek başına yeterli değildir; sıralama mantığı için küçük bir **JavaScript** koduna da ihtiyaç duyulur.
+
+Yapay zeka araçlarını veya modellerini listelediğin bir site için temiz ve çalışır bir yapı kurabilirsin.
+
+---
+
+### 1. HTML: Sıralama Kontrolü ve Veri Kartları
+
+Sıralama yapabilmek için her kartın içine `data-*` (özel veri) öznitelikleri eklemek en pratik yöntemdir. Böylece kartın adını, puanını veya tarihini kod tarafında kolayca okuyabilirsin.
+
+```html
+<div class="kontrol-paneli">
+  <label for="sirala">Sırala:</label>
+  <select id="sirala" class="siralama-secici">
+    <option value="varsayilan">Önerilen</option>
+    <option value="puan-azalan">Puana Göre (Yüksekten Düşüğe)</option>
+    <option value="isim-artan">İsme Göre (A-Z)</option>
+  </select>
+</div>
+
+<div id="arac-listesi" class="kart-izgarasi">
+  <div class="ai-kart" data-isim="ChatBot Pro" data-puan="4.8">
+    <h3>ChatBot Pro</h3>
+    <p>Metin ve kod üretimi</p>
+    <span class="puan">★ 4.8</span>
+  </div>
+
+  <div class="ai-kart" data-isim="ArtGen AI" data-puan="4.5">
+    <h3>ArtGen AI</h3>
+    <p>Görsel oluşturma aracı</p>
+    <span class="puan">★ 4.5</span>
+  </div>
+
+  <div class="ai-kart" data-isim="VoiceSynth" data-puan="4.9">
+    <h3>VoiceSynth</h3>
+    <p>Gerçekçi seslendirme</p>
+    <span class="puan">★ 4.9</span>
+  </div>
+</div>
+
+```
+
+---
+
+### 2. CSS: Görünüm ve Kullanıcı Etkileşimi
+
+Kullanıcının siteyle etkileşimde olduğunu hissetmesi için **CSS Grid** ile düzenli bir yapı kurup `:hover`, `:focus` ve `transition` özellikleriyle akıcı animasyonlar ekleyebilirsin.
+
+```css
+.kontrol-paneli {
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: sans-serif;
+}
+
+.siralama-secici {
+  padding: 8px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background-color: #fff;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+/* Seçiciye tıklandığında odak efekti */
+.siralama-secici:focus {
+  outline: none;
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+}
+
+.kart-izgarasi {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  font-family: sans-serif;
+}
+
+.ai-kart {
+  padding: 18px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background-color: #ffffff;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+/* Kartın üzerine gelindiğinde yükselme efekti */
+.ai-kart:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+  border-color: #6366f1;
+}
+
+.puan {
+  display: inline-block;
+  margin-top: 8px;
+  font-weight: bold;
+  color: #f59e0b;
+}
+
+```
+
+---
+
+### 3. JavaScript: Sıralamayı Gerçekleştiren Kod
+
+HTML'deki `<select>` menüsü değiştiğinde kartları `data-puan` veya `data-isim` değerlerine göre sıralayıp ekrana yeniden yerleştiren temel kod:
+
+```javascript
+const secici = document.getElementById("sirala");
+const liste = document.getElementById("arac-listesi");
+
+secici.addEventListener("change", () => {
+  const kartlar = Array.from(liste.querySelectorAll(".ai-kart"));
+  const kriter = secici.value;
+
+  kartlar.sort((a, b) => {
+    if (kriter === "puan-azalan") {
+      return parseFloat(b.dataset.puan) - parseFloat(a.dataset.puan);
+    }
+    if (kriter === "isim-artan") {
+      return a.dataset.isim.localeCompare(b.dataset.isim, "tr");
+    }
+    return 0;
+  });
+
+  // Sıralanan kartları listeye yeni sırayla ekle
+  kartlar.forEach(kart => liste.appendChild(kart));
+});
+
+```
+
+> **Sadece HTML ve CSS ile sıralama mümkün mü?**
+> Flexbox'taki `order` özelliği ve gizli `<input type="radio">` etiketleri (`:checked` seçicisi) kullanılarak sabit 2-3 öğe için hileli bir sıralama yapılabilir. Ancak yeni yapay zeka araçları eklendikçe bu yöntem yönetilemez hale gelir; gerçek projelerde yukarıdaki gibi hafif bir JavaScript kullanmak standarttır.
+
+
+Ne Sordum: Yapay zeka siteme arama çubuğu istiyorum. Ne tür kodlar kullanmam gerekir html ve css olarak bana anlatabilirmisin?
+
+Ne Cevap Verdi:
+
+
+
+
+
+
