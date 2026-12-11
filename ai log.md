@@ -161,7 +161,109 @@ secici.addEventListener("change", () => {
 
 Ne Sordum: Yapay zeka siteme arama çubuğu istiyorum. Ne tür kodlar kullanmam gerekir html ve css olarak bana anlatabilirmisin?
 
-Ne Cevap Verdi:
+Ne Cevap Verdi: Arama çubuğu oluştururken HTML metin giriş alanını ve arama ikonunu tanımlar, CSS bu alana modern bir görünüm ve odaklanma (:focus-within) efektleri kazandırır. Kullanıcının yazdığı kelimeye göre kartları anlık olarak filtrelemek için ise yine birkaç satırlık JavaScript kodu gerekir.
+Bir önceki adımdaki yapay zeka kartlarıyla uyumlu çalışacak temiz bir arama çubuğu yapısı şu şekilde kurulabilir:
+1. HTML: Arama Alanı ve İkon Yapısı
+<input type="search"> kullanmak, standart metin kutusuna (type="text") göre daha avantajlıdır; çoğu tarayıcıda metni tek tıkla silen bir "X" butonu ve mobil klavyelerde "Ara" tuşu otomatik olarak gelir.
+<div class="arama-kapsayici">
+  <!-- Arama ikonu (SVG) -->
+  <svg class="arama-ikonu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <circle cx="11" cy="11" r="8"></circle>
+    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+  </svg>
+
+  <input
+    type="search"
+    id="arama-kutusu"
+    class="arama-girdisi"
+    placeholder="Yapay zeka aracı veya kategori ara..."
+    aria-label="Yapay zeka aracı ara"
+  />
+</div>
+
+<!-- Sonuç bulunamadığında gösterilecek mesaj (başlangıçta gizli) -->
+<p id="sonuc-yok" class="sonuc-yok" hidden>Aramanızla eşleşen bir araç bulunamadı.</p>
+
+2. CSS: Modern Görünüm ve Etkileşim
+Kullanıcı kutuya tıkladığında sadece metin alanının değil, kapsayıcı çerçevenin ve ikonun da renk değiştirmesi için :focus-within seçicisi kullanılır.
+.arama-kapsayici {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: 420px;
+  margin-bottom: 20px;
+  background-color: #ffffff;
+  border: 1.5px solid #d1d5db;
+  border-radius: 12px;
+  padding: 0 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Kutunun içine tıklandığında tüm kapsayıcı parlar */
+.arama-kapsayici:focus-within {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+}
+
+.arama-ikonu {
+  width: 18px;
+  height: 18px;
+  color: #9ca3af;
+  flex-shrink: 0;
+  transition: color 0.2s ease;
+}
+
+/* Yazı yazılırken ikonun rengi de vurgulanır */
+.arama-kapsayici:focus-within .arama-ikonu {
+  color: #6366f1;
+}
+
+.arama-girdisi {
+  width: 100%;
+  padding: 12px 10px;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 15px;
+  font-family: sans-serif;
+  color: #111827;
+}
+
+.arama-girdisi::placeholder {
+  color: #9ca3af;
+}
+
+.sonuc-yok {
+  font-family: sans-serif;
+  color: #6b7280;
+  margin-top: 12px;
+}
+
+3. JavaScript: Canlı (Anlık) Arama Filtrelemesi
+Kullanıcı her harfe bastığında input olayı tetiklenir ve hem kart başlığına hem de açıklamasına göre eşleşmeyen kartlar gizlenir:
+const aramaKutusu = document.getElementById("arama-kutusu");
+const sonucYokMesaji = document.getElementById("sonuc-yok");
+const kartlar = document.querySelectorAll(".ai-kart");
+
+aramaKutusu.addEventListener("input", () => {
+  const aranan = aramaKutusu.value.trim().toLocaleLowerCase("tr");
+  let gorunenSayisi = 0;
+
+  kartlar.forEach(kart => {
+    const icerik = kart.textContent.toLocaleLowerCase("tr");
+    const eslesti = icerik.includes(aranan);
+
+    kart.style.display = eslesti ? "" : "none";
+    if (eslesti) gorunenSayisi++;
+  });
+
+  // Hiç sonuç kalmazsa uyarı mesajını göster
+  sonucYokMesaji.hidden = gorunenSayisi > 0;
+});
+
+> Türkçe karakter ipucu: Küçük/büyük harf dönüşümünde standart toLowerCase() yerine toLocaleLowerCase("tr") kullanmak, "İ / i" ve "I / ı" harflerinde arama hatalarını önler.
+>
+> 
 
 
 
